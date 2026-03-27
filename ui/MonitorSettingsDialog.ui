@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+    <class>MonitorSettingsDialog</class>
+    <widget class="QDialog" name="MonitorSettingsDialog">
+        <property name="geometry">
+            <rect>
+                <x>0</x>
+                <y>0</y>
+                <width>850</width>
+                <height>650</height>
+            </rect>
+        </property>
+        <property name="font">
+            <font>
+                <family>Microsoft YaHei UI</family>
+                <pointsize>10</pointsize>
+            </font>
+        </property>
+        <property name="windowTitle">
+            <string>监控参数管理</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_Main">
+            <property name="spacing">
+                <number>10</number>
+            </property>
+            <property name="leftMargin">
+                <number>15</number>
+            </property>
+            <property name="topMargin">
+                <number>15</number>
+            </property>
+            <property name="rightMargin">
+                <number>15</number>
+            </property>
+            <property name="bottomMargin">
+                <number>15</number>
+            </property>
+            <!-- 上半部分：参数编辑区 -->
+            <item>
+                <layout class="QGridLayout" name="gridLayout_Editor">
+                    <property name="horizontalSpacing">
+                        <number>20</number>
+                    </property>
+                    <property name="verticalSpacing">
+                        <number>10</number>
+                    </property>
+                    <item row="0" column="0">
+                        <widget class="QLabel" name="label_Name">
+                            <property name="text">
+                                <string>参数名称:</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="0" column="1">
+                        <widget class="QLineEdit" name="leParamName"/>
+                    </item>
+                    <item row="0" column="2">
+                        <widget class="QLabel" name="label_FrameId">
+                            <property name="text">
+                                <string>参数所在帧(Hex):</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="0" column="3">
+                        <widget class="QComboBox" name="comboFrameId">
+                            <property name="editable">
+                                <bool>true</bool>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="1" column="0">
+                        <widget class="QLabel" name="label_DataType">
+                            <property name="text">
+                                <string>数据类型:</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="1" column="1">
+                        <widget class="QComboBox" name="comboDataType">
+                            <item>
+                                <property name="text">
+                                    <string>char</string>
+                                </property>
+                            </item>
+                            <item>
+                                <property name="text">
+                                    <string>int16</string>
+                                </property>
+                            </item>
+                            <item>
+                                <property name="text">
+                                    <string>uint16</string>
+                                </property>
+                            </item>
+                            <item>
+                                <property name="text">
+                                    <string>int32</string>
+                                </property>
+                            </item>
+                            <item>
+                                <property name="text">
+                                    <string>uint32</string>
+                                </property>
+                            </item>
+                            <item>
+                                <property name="text">
+                                    <string>float</string>
+                                </property>
+                            </item>
+                            <item>
+                                <property name="text">
+                                    <string>double</string>
+                                </property>
+                            </item>
+                        </widget>
+                    </item>
+                    <item row="1" column="2">
+                        <widget class="QLabel" name="label_ByteStart">
+                            <property name="text">
+                                <string>字节起始位置:</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="1" column="3">
+                        <widget class="QSpinBox" name="spinByteStart">
+                            <property name="maximum">
+                                <number>65535</number>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="2" column="0">
+                        <widget class="QLabel" name="label_BitOffset">
+                            <property name="text">
+                                <string>位偏移量:</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="2" column="1">
+                        <widget class="QSpinBox" name="spinBitOffset">
+                            <property name="maximum">
+                                <number>7</number>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="2" column="2">
+                        <widget class="QLabel" name="label_BitLength">
+                            <property name="text">
+                                <string>使用的位长度:</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="2" column="3">
+                        <layout class="QHBoxLayout" name="horizontalLayout_BitLen">
+                            <item>
+                                <widget class="QSpinBox" name="spinBitLength">
+                                    <property name="minimum">
+                                        <number>1</number>
+                                    </property>
+                                    <property name="maximum">
+                                        <number>64</number>
+                                    </property>
+                                    <property name="value">
+                                        <number>8</number>
+                                    </property>
+                                </widget>
+                            </item>
+                            <item>
+                                <widget class="QLabel" name="label_BitUnit">
+                                    <property name="text">
+                                        <string>位</string>
+                                    </property>
+                                </widget>
+                            </item>
+                        </layout>
+                    </item>
+                    <item row="3" column="0">
+                        <widget class="QLabel" name="label_OutType">
+                            <property name="text">
+                                <string>输出数据类型:</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="3" column="1">
+                        <widget class="QComboBox" name="comboOutType">
+                            <item>
+                                <property name="text">
+                                    <string>double</string>
+                                </property>
+                            </item>
+                            <item>
+                                <property name="text">
+                                    <string>float</string>
+                                </property>
+                            </item>
+                            <item>
+                                <property name="text">
+                                    <string>int32</string>
+                                </property>
+                            </item>
+                        </widget>
+                    </item>
+                </layout>
+            </item>
+            <!-- 附加数学运算区 -->
+            <item>
+                <widget class="QGroupBox" name="groupBox_Math">
+                    <property name="title">
+                        <string>附加数学运算 (可选)</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_Math">
+                        <item>
+                            <widget class="QTableWidget" name="tableMathOps">
+                                <property name="selectionBehavior">
+                                    <enum>QAbstractItemView::SelectRows</enum>
+                                </property>
+                                <attribute name="horizontalHeaderStretchLastSection">
+                                    <bool>true</bool>
+                                </attribute>
+                                <column>
+                                    <property name="text">
+                                        <string>运算</string>
+                                    </property>
+                                </column>
+                                <column>
+                                    <property name="text">
+                                        <string>操作数</string>
+                                    </property>
+                                </column>
+                            </widget>
+                        </item>
+                        <item>
+                            <layout class="QVBoxLayout" name="verticalLayout_MathBtns">
+                                <item>
+                                    <widget class="QPushButton" name="btnAddMath">
+                                        <property name="text">
+                                            <string>添加运算</string>
+                                        </property>
+                                    </widget>
+                                </item>
+                                <item>
+                                    <widget class="QPushButton" name="btnDelMath">
+                                        <property name="text">
+                                            <string>删除运算</string>
+                                        </property>
+                                    </widget>
+                                </item>
+                                <item>
+                                    <widget class="QPushButton" name="btnMoveUpMath">
+                                        <property name="text">
+                                            <string>上移</string>
+                                        </property>
+                                    </widget>
+                                </item>
+                                <item>
+                                    <widget class="QPushButton" name="btnMoveDownMath">
+                                        <property name="text">
+                                            <string>下移</string>
+                                        </property>
+                                    </widget>
+                                </item>
+                                <item>
+                                    <spacer name="verticalSpacer_Math">
+                                        <property name="orientation">
+                                            <enum>Qt::Vertical</enum>
+                                        </property>
+                                        <property name="sizeHint" stdset="0">
+                                            <size>
+                                                <width>20</width>
+                                                <height>40</height>
+                                            </size>
+                                        </property>
+                                    </spacer>
+                                </item>
+                            </layout>
+                        </item>
+                    </layout>
+                </widget>
+            </item>
+            <!-- 中间控制按钮区 -->
+            <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_MainBtns">
+                    <item>
+                        <spacer name="horizontalSpacer_L">
+                            <property name="orientation">
+                                <enum>Qt::Horizontal</enum>
+                            </property>
+                        </spacer>
+                    </item>
+                    <item>
+                        <widget class="QPushButton" name="btnAddParam">
+                            <property name="text">
+                                <string>添加到列表 ↓</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item>
+                        <widget class="QPushButton" name="btnUpdateParam">
+                            <property name="text">
+                                <string>修改选中项</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item>
+                        <widget class="QPushButton" name="btnDelParam">
+                            <property name="text">
+                                <string>删除选中项</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item>
+                        <widget class="QPushButton" name="btnClearForm">
+                            <property name="text">
+                                <string>清空表单</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item>
+                        <spacer name="horizontalSpacer_R">
+                            <property name="orientation">
+                                <enum>Qt::Horizontal</enum>
+                            </property>
+                        </spacer>
+                    </item>
+                </layout>
+            </item>
+            <!-- 下半部分：总参数列表区 -->
+            <item>
+                <widget class="QTableWidget" name="tableParams">
+                    <property name="editTriggers">
+                        <set>QAbstractItemView::NoEditTriggers</set>
+                    </property>
+                    <property name="selectionMode">
+                        <enum>QAbstractItemView::SingleSelection</enum>
+                    </property>
+                    <property name="selectionBehavior">
+                        <enum>QAbstractItemView::SelectRows</enum>
+                    </property>
+                    <attribute name="horizontalHeaderStretchLastSection">
+                        <bool>true</bool>
+                    </attribute>
+                    <column>
+                        <property name="text">
+                            <string>名称</string>
+                        </property>
+                    </column>
+                    <column>
+                        <property name="text">
+                            <string>所在帧</string>
+                        </property>
+                    </column>
+                    <column>
+                        <property name="text">
+                            <string>字节起始位</string>
+                        </property>
+                    </column>
+                    <column>
+                        <property name="text">
+                            <string>参数类型</string>
+                        </property>
+                    </column>
+                    <column>
+                        <property name="text">
+                            <string>位偏移量</string>
+                        </property>
+                    </column>
+                    <column>
+                        <property name="text">
+                            <string>使用的位长度</string>
+                        </property>
+                    </column>
+                </widget>
+            </item>
+            <!-- 底部：对话框确认取消按钮 -->
+            <item>
+                <widget class="QDialogButtonBox" name="buttonBox">
+                    <property name="orientation">
+                        <enum>Qt::Horizontal</enum>
+                    </property>
+                    <property name="standardButtons">
+                        <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
+                    </property>
+                </widget>
+            </item>
+        </layout>
+    </widget>
+    <resources/>
+</ui>

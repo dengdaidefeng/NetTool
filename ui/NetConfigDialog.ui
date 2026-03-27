@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+    <class>NetConfigDialog</class>
+    <widget class="QDialog" name="NetConfigDialog">
+        <property name="geometry">
+            <rect>
+                <x>0</x>
+                <y>0</y>
+                <width>400</width>
+                <height>280</height>
+            </rect>
+        </property>
+        <property name="font">
+            <font>
+                <family>Microsoft YaHei UI</family>
+                <pointsize>10</pointsize>
+            </font>
+        </property>
+        <property name="windowTitle">
+            <string>TCP/IP 参数设置</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout">
+            <item>
+                <layout class="QFormLayout" name="formLayout">
+                    <property name="horizontalSpacing">
+                        <number>20</number>
+                    </property>
+                    <property name="verticalSpacing">
+                        <number>20</number>
+                    </property>
+                    <property name="topMargin">
+                        <number>15</number>
+                    </property>
+                    <property name="bottomMargin">
+                        <number>15</number>
+                    </property>
+                    <item row="0" column="0">
+                        <widget class="QLabel" name="labelProtocol">
+                            <property name="text">
+                                <string>协议类型:</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="0" column="1">
+                        <widget class="QComboBox" name="comboProtocol">
+                            <item>
+                                <property name="text">
+                                    <string>TCP</string>
+                                </property>
+                            </item>
+                            <item>
+                                <property name="text">
+                                    <string>UDP</string>
+                                </property>
+                            </item>
+                        </widget>
+                    </item>
+                    <item row="1" column="0">
+                        <widget class="QLabel" name="labelRole">
+                            <property name="text">
+                                <string>工作模式:</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="1" column="1">
+                        <widget class="QComboBox" name="comboRole">
+                            <item>
+                                <property name="text">
+                                    <string>Client (客户端)</string>
+                                </property>
+                            </item>
+                            <item>
+                                <property name="text">
+                                    <string>Server (服务端)</string>
+                                </property>
+                            </item>
+                        </widget>
+                    </item>
+                    <item row="2" column="0">
+                        <widget class="QLabel" name="labelIP">
+                            <property name="text">
+                                <string>IP 地址:</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="2" column="1">
+                        <widget class="QComboBox" name="comboIP">
+                            <property name="editable">
+                                <bool>true</bool>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="3" column="0">
+                        <widget class="QLabel" name="labelPort">
+                            <property name="text">
+                                <string>端口号:</string>
+                            </property>
+                        </widget>
+                    </item>
+                    <item row="3" column="1">
+                        <widget class="QComboBox" name="comboPort">
+                            <property name="editable">
+                                <bool>true</bool>
+                            </property>
+                        </widget>
+                    </item>
+                </layout>
+            </item>
+            <item>
+                <spacer name="verticalSpacer">
+                    <property name="orientation">
+                        <enum>Qt::Vertical</enum>
+                    </property>
+                    <property name="sizeHint" stdset="0">
+                        <size>
+                            <width>20</width>
+                            <height>40</height>
+                        </size>
+                    </property>
+                </spacer>
+            </item>
+            <item>
+                <widget class="QDialogButtonBox" name="buttonBox">
+                    <property name="orientation">
+                        <enum>Qt::Horizontal</enum>
+                    </property>
+                    <property name="standardButtons">
+                        <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
+                    </property>
+                </widget>
+            </item>
+        </layout>
+    </widget>
+    <resources/>
+    <connections/>
+</ui>

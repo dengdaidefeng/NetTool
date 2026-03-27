@@ -1,0 +1,23 @@
+# 忽略 CMake 和 Qt 的构建目录
+build/
+build-*/
+out/
+.cmake/
+
+# 忽略编译产生的中间文件和程序
+*.obj
+*.o
+*.exe
+*.dll
+*.a
+*.so
+*.user
+*.user.*
+*.stash
+
+# 忽略 IDE 配置文件
+.vscode/
+.vs/
+CMakeCache.txt
+CMakeFiles/
+Makefile

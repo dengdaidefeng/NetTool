@@ -1,0 +1,7 @@
+CMAKE options :-DCMAKE_PREFIX_PATH="E:/Tools/Qt/6.5.3/mingw_64"
+Mingw环境: E:\Tools\Qt\Tools\mingw1120_64
+修改wsl.conf的权限：
+[automount]
+enabled = true
+options = "metadata,uid=1000,gid=1000,umask=022,fmask=11,case=off"
+
