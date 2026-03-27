@@ -21,3 +21,13 @@ out/
 CMakeCache.txt
 CMakeFiles/
 Makefile
+
+# CLion 专属配置与编译目录
+.idea/
+cmake-build-*/
+
+# 忽略第三方库自带的庞大示例代码和文档(仅保留 Include 和 Lib)
+3rdparty/Npcap/Examples-pcap/
+3rdparty/Npcap/Examples-remote/
+3rdparty/Npcap/docs/
+3rdparty/Npcap/Npcap_Guide.html
