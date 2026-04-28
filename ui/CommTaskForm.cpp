@@ -90,6 +90,10 @@ CommTaskForm::CommTaskForm(NetConfig config, QWidget *parent) :
     speedTimer = new QTimer(this);
     connect(speedTimer, &QTimer::timeout, this, &CommTaskForm::onSpeedTimerTick);
     speedTimer->start(1000);
+
+    reconnectTimer = new QTimer(this);
+    reconnectTimer->setInterval(3000);
+    connect(reconnectTimer, &QTimer::timeout, this, &CommTaskForm::doAutoReconnect);
 }
 
 CommTaskForm::~CommTaskForm() {
@@ -112,6 +116,11 @@ CommTaskForm::~CommTaskForm() {
 }
 
 void CommTaskForm::setupNetworkSignals() {
+    if(netConfig.protocol != "TCP" or netConfig.role != "Client") {
+        ui->chkAutoConnect->hide();
+        ui->chkAutoConnect->setChecked(false);
+    }
+
     if (netConfig.protocol == "TCP") {
         if (netConfig.role == "Client") {
             tcpSocket = new QTcpSocket(this);
@@ -121,12 +130,17 @@ void CommTaskForm::setupNetworkSignals() {
                 ui->textEditReceive->append("<font color='green'>[系统] 成功连接到服务器！</font>");
                 ui->btnConnectToggle->setText("断开连接");
                 ui->comboPort->setCurrentText(QString::number(tcpSocket->localPort()));
+                //重连
+                if(reconnectTimer->isActive()){
+                    reconnectTimer->stop();
+                    ui->textEditReceive->append("<font color='green'>[系统] 自动重连成功！</font>");
+                }
             });
 
             connect(tcpSocket, &QTcpSocket::disconnected, this, [this]() {
-                ui->textEditReceive->append("<font color='orange'>[系统] 连接已断开。</font>");
-                ui->btnConnectToggle->setText("连接服务器");
                 ui->comboPort->setCurrentText("自动 (随机端口)");
+                //重连
+                onTcpDisconnected();
             });
 
             connect(tcpSocket, &QTcpSocket::errorOccurred, this, [this](QAbstractSocket::SocketError) {
@@ -335,6 +349,10 @@ void CommTaskForm::btn_connect() {
             tcpSocket->connectToHost(targetIp, targetPort);
         }
         else {
+            if(reconnectTimer->isActive()) {
+                reconnectTimer->stop();
+            }
+
             tcpSocket->disconnectFromHost();
         }
     }
@@ -388,6 +406,35 @@ void CommTaskForm::btn_connect() {
                 ui->comboPort->setCurrentText(QString::number(netConfig.port));
             }
         }
+    }
+}
+
+void CommTaskForm::onTcpDisconnected() {
+    ui->btnConnectToggle->setText("连接服务器");
+    ui->textEditReceive->append("<font color='orange'>[系统] 与服务器的连接已断开。</font>");
+
+    if (netConfig.protocol == "TCP" && netConfig.role == "Client" && ui->chkAutoConnect->isChecked()) {
+        ui->textEditReceive->append("<font color='orange'>[系统] 3秒后尝试自动重连...</font>");
+        reconnectTimer->start();
+    }
+}
+
+void CommTaskForm::doAutoReconnect() {
+    if (!ui->chkAutoConnect->isChecked()) {
+        reconnectTimer->stop();
+        ui->textEditReceive->append("<font color='orange'>[系统] 已取消自动重连。</font>");
+        return;
+    }
+
+    if (tcpSocket->state() == QAbstractSocket::UnconnectedState) {
+        auto targetIp = ui->comboTargetIP->currentText().trimmed();
+        auto targetPort = ui->comboTargetPort->currentText().toInt();
+
+        ui->textEditReceive->append(QString("<font color='blue'>[系统] 正在尝试重连 %1:%2 ...</font>")
+                                            .arg(targetIp).arg(targetPort));
+        ui->btnConnectToggle->setText("重连中...");
+
+        tcpSocket->connectToHost(targetIp, targetPort);
     }
 }
 

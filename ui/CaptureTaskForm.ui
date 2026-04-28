@@ -255,6 +255,13 @@
              </spacer>
             </item>
             <item>
+             <widget class="QPushButton" name="setFilter">
+              <property name="text">
+               <string>设置自定义过滤</string>
+              </property>
+             </widget>
+            </item>
+            <item>
              <widget class="QPushButton" name="btnFilter">
               <property name="text">
                <string>⬇ 应用过滤</string>

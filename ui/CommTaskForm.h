@@ -25,7 +25,6 @@ public:
 
 signals:
     void payloadCaptured(const QByteArray &payload);
-
 private slots:
     void btn_selectFile();
     void btn_send();
@@ -37,6 +36,8 @@ private slots:
     void btn_clearReceive();
     void btn_connect();
     void sendTimeout();
+    void onTcpDisconnected(); // 处理掉线
+    void doAutoReconnect();   // 执行重连
 
     void onSpeedTimerTick();
     void sendWithHeader(MsgType type, const QByteArray &payload);
@@ -56,6 +57,7 @@ private:
     QTcpSocket *tcpSocket = nullptr;
     QTcpServer *tcpServer = nullptr;
     QUdpSocket *udpSocket = nullptr;
+    QTimer *reconnectTimer;   // 重连定时器
 
     void setupNetworkSignals();
 

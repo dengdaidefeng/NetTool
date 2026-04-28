@@ -6,6 +6,7 @@
 #include "../ui/CommTaskForm.h"
 #include "NetConfigDialog.h"
 #include "../ui/MonitorSettingsDialog.h"
+#include "../ui/HistoryChartDialog.h"
 #include <QMessageBox>
 #include <QDebug>
 
@@ -33,6 +34,10 @@ void MainWindow::init(){
     connect(ui->actionTcpUdp, &QAction::triggered, this, &MainWindow::onActionTcpIpTriggered);
 
     connect(ui->actionMonitorSettings, &QAction::triggered, this, &MainWindow::onActionMonitorSettingsTriggered);
+
+    // 绑定双击事件
+    connect(ui->tableWidget_GlobalParams, &QTableWidget::cellDoubleClicked,
+            this, &MainWindow::onParamDoubleClicked);
 }
 
 void MainWindow::dlg_capture() {
@@ -53,7 +58,10 @@ void MainWindow::dlg_capture() {
         auto *tab_capture = new CaptureTaskForm(devName,status,this);
         int idx = ui->tabWidget_Main->addTab(tab_capture, displayName);
         ui->tabWidget_Main->setCurrentIndex(idx);
-        connect(tab_capture, &CaptureTaskForm::payloadCaptured, this, &MainWindow::onPayloadCaptured);
+        connect(tab_capture, &CaptureTaskForm::payloadCaptured,
+                this, &MainWindow::onPayloadCaptured);
+        connect(tab_capture, &CaptureTaskForm::captureStarted,
+                this, &MainWindow::onCaptureTaskStarted);
 
         qDebug()<<"新建抓包任务："<<devName;
     }
@@ -111,32 +119,28 @@ void MainWindow::onActionMonitorSettingsTriggered() {
             int row = ui->tableWidget_GlobalParams->rowCount();
             ui->tableWidget_GlobalParams->insertRow(row);
 
-            // 第0列：填入参数名 (比如 "经度")
-            QTableWidgetItem *nameItem = new QTableWidgetItem(rule.name);
+            // 第0列：填入参数名
+            auto *nameItem = new QTableWidgetItem(rule.name);
             nameItem->setTextAlignment(Qt::AlignCenter);
-            // 顺便把整个 rule 结构体藏在第0列，以后更新数值的时候可能用得上
+
             QVariant var;
             var.setValue(rule);
             nameItem->setData(Qt::UserRole, var);
             ui->tableWidget_GlobalParams->setItem(row, 0, nameItem);
 
-            // 第1列：填入默认值 (比如 "0.00" 或 "等待数据...")
-            QTableWidgetItem *valItem = new QTableWidgetItem("等待数据...");
+            auto *valItem = new QTableWidgetItem("等待数据...");
             valItem->setTextAlignment(Qt::AlignCenter);
 
-            // 为了醒目，默认文字可以设为灰色，等真正抓到数据算出来后，再把它变成黑色或绿色
             valItem->setForeground(QBrush(Qt::gray));
 
             ui->tableWidget_GlobalParams->setItem(row, 1, valItem);
         }
 
-        // 可选：让表格列宽自动填满
         ui->tableWidget_GlobalParams->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     }
 }
 
 void MainWindow::onPayloadCaptured(const QByteArray &payload) {
-
     for (int row = 0; row < ui->tableWidget_GlobalParams->rowCount(); ++row) {
         auto var = ui->tableWidget_GlobalParams->item(row, 0)->data(Qt::UserRole);
         if (!var.isValid()) continue;
@@ -150,10 +154,39 @@ void MainWindow::onPayloadCaptured(const QByteArray &payload) {
             if (valItem) {
                 valItem->setText(QString::number(result, 'f', 4));
                 valItem->setForeground(QBrush(Qt::darkGreen));
+            }
 
-                qDebug() << "解析成功！参数:" << rule.name << " 值:" << result;
+            // 计算距离【点击开始抓包】那一刻过去了多少秒
+            //防止m_captureStartTime未初始化的情况
+            if (captureStartTime.isValid()) {
+                double xTime = captureStartTime.msecsTo(QDateTime::currentDateTime()) / 1000.0;
+                paramHistory[rule.name].append(QPointF(xTime, result));
             }
         }
     }
 }
 //
+void MainWindow::onCaptureTaskStarted() {
+    captureStartTime = QDateTime::currentDateTime();
+    paramHistory.clear();
+
+    qDebug() << "全局监控图表：已重置时间轴并清空旧数据。";
+}
+
+void MainWindow::onParamDoubleClicked(int row, int column) {
+    // 获取用户双击的那一行的参数名 (第0列的内容)
+    QTableWidgetItem *nameItem = ui->tableWidget_GlobalParams->item(row, 0);
+    if (!nameItem) return;
+
+    QString paramName = nameItem->text();
+
+    // 检查这个参数是否有历史数据
+    if (paramHistory.contains(paramName) && !paramHistory[paramName].isEmpty()) {
+        // 弹出图表对话框，把参数名和它对应的历史点阵传过去
+        HistoryChartDialog dialog(paramName, paramHistory[paramName], this);
+        dialog.exec();
+    } else {
+        // 如果数据还没来，给个友好的提示
+        QMessageBox::information(this, "提示", QString("参数 [%1] 尚未收到有效数据，无法生成曲线。").arg(paramName));
+    }
+}

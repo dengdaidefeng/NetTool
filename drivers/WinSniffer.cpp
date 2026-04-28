@@ -124,4 +124,5 @@ void WinSniffer::closeDevice(){
         qDebug()<<"成功关闭网卡";
     }
 }
+
 #endif //Q_OS_WIN

@@ -59,18 +59,24 @@ set(PROJECT_SOURCES
         ui/MonitorSettingsDialog.cpp
         ui/MonitorSettingsDialog.h
         core/TransferProtocol.h
+        core/CustomFilterDialog.cpp
+        core/CustomFilterDialog.h
+        ui/HistoryChartDialog.cpp
+        ui/HistoryChartDialog.h
         # 如果有资源文件，加在这里，如 resources.qrc
 )
 
 # WIN32 关键字会让程序运行时不弹出黑色的控制台窗口（调试时可以去掉 WIN32）
 add_executable(NetTool ${PROJECT_SOURCES})
 
+find_package(Qt6 COMPONENTS Charts REQUIRED)
 # 6. 链接 Qt 库
 target_link_libraries(NetTool PRIVATE
         Qt6::Core
         Qt6::Gui
         Qt6::Widgets
         Qt6::Network
+        Qt6::Charts
 )
 
 if (WIN32)

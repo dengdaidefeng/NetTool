@@ -8,6 +8,7 @@
 #include "PacketDetailDialog.h"
 #include "core/MonitorRule.h"
 #include "core/mainwindow.h"
+#include "core/CustomFilterDialog.h"
 #include <QMessageBox>
 #include <QSettings>
 #include <QDir>
@@ -62,61 +63,8 @@ void CaptureTaskForm::init() {
             this, &CaptureTaskForm::showContextMenu);
     connect(ui->tableFiltered, &QTableWidget::customContextMenuRequested,
             this, &CaptureTaskForm::showContextMenu);
-    connect(ui->tablePackets, &QTableWidget::itemSelectionChanged, this, [this]() {
-        int row = ui->tablePackets->currentRow();
-        if (row < 0) return;
-
-        QByteArray rawData = ui->tablePackets->item(row, 0)->data(Qt::UserRole).toByteArray();
-
-        ui->textHex->setText(rawData.toHex(' ').toUpper());
-        ui->textParams->clear();
-
-        QByteArray payload = ui->tablePackets->item(row, 2)->data(Qt::UserRole).toByteArray();
-
-        if (payload.isEmpty()) {
-            ui->textParams->setText("【提示】\n该数据包没有应用层载荷 (Payload长度为0)。");
-            return;
-        }
-
-        auto *mainWindow = qobject_cast<MainWindow*>(this->window());
-        if (!mainWindow) {
-            ui->textParams->setText("【错误】\n无法获取全局配置参数。");
-            return;
-        }
-
-        QList<MonitorRule> rules = mainWindow->getGlobalRules();
-
-        if (rules.isEmpty()) {
-            ui->textParams->setText("【提示】\n暂无监控规则，请点击右上角 [设置] -> [监控参数管理] 添加。");
-            return;
-        }
-
-        QString resultText = "【该数据包包含的监控参数】\n\n";
-        bool foundMatch = false;
-
-        for (const MonitorRule &rule : rules) {
-            double val = rule.extractAndCalculate(payload);
-
-            if (!qIsNaN(val)) {
-                QString valStr;
-                if (rule.outputType == DataType::TypeFloat || rule.outputType == DataType::TypeDouble) {
-                    valStr = QString::number(val, 'f', 4);
-                } else {
-                    valStr = QString::number((qint64)val);
-                }
-
-                resultText += QString("▶ %1 : %2\n").arg(rule.name, -15).arg(valStr);
-                foundMatch = true;
-            }
-        }
-
-        if (!foundMatch) {
-            resultText += "未匹配到任何已知的监控参数规则。\n";
-            resultText += "(请检查参数所在帧 ID 或起始位置是否正确)";
-        }
-
-        ui->textParams->setText(resultText);
-    });
+    connect(ui->tablePackets, &QTableWidget::itemSelectionChanged,
+            this, &CaptureTaskForm::setMonitorView);
 
     //过滤器设置
     connect(ui->grpFilter, &QGroupBox::toggled,
@@ -127,6 +75,8 @@ void CaptureTaskForm::init() {
         }
         ui->grpFilter->setMaximumHeight(maxH);
     });
+    connect(ui->setFilter, &QPushButton::clicked,
+            this, &CaptureTaskForm::btn_customFilter);
     ui->grpFilter->setChecked(true);
     //过滤器历史记录
     loadHistory(ui->leSrcIp, "History/SrcIP");
@@ -147,6 +97,8 @@ void CaptureTaskForm::btn_start() {
     changeBtnStatus();
     qDebug()<<"开始抓包..."<<Qt::endl;
     sniffer->startCapture();
+
+    emit captureStarted();
 }
 
 void CaptureTaskForm::btn_stop(){
@@ -180,6 +132,70 @@ void CaptureTaskForm::btn_filter() {
     }
 }
 
+void CaptureTaskForm::btn_customFilter() {
+    CustomFilterDialog dialog(this);
+    if (dialog.exec() == QDialog::Accepted) {
+        activeCustomRules = dialog.getActiveRules();
+        btn_filter();
+    }
+}
+
+void CaptureTaskForm::setMonitorView() {
+    int row = ui->tablePackets->currentRow();
+    if (row < 0) return;
+
+    QByteArray rawData = ui->tablePackets->item(row, 0)->data(Qt::UserRole).toByteArray();
+
+    ui->textHex->setText(rawData.toHex(' ').toUpper());
+    ui->textParams->clear();
+
+    QByteArray payload = ui->tablePackets->item(row, 2)->data(Qt::UserRole).toByteArray();
+
+    if (payload.isEmpty()) {
+        ui->textParams->setText("【提示】\n该数据包没有应用层载荷 (Payload长度为0)。");
+        return;
+    }
+
+    auto *mainWindow = qobject_cast<MainWindow*>(this->window());
+    if (!mainWindow) {
+        ui->textParams->setText("【错误】\n无法获取全局配置参数。");
+        return;
+    }
+
+    QList<MonitorRule> rules = mainWindow->getGlobalRules();
+
+    if (rules.isEmpty()) {
+        ui->textParams->setText("【提示】\n暂无监控规则，请点击右上角 [设置] -> [监控参数管理] 添加。");
+        return;
+    }
+
+    QString resultText = "【该数据包包含的监控参数】\n\n";
+    bool foundMatch = false;
+
+    for (const MonitorRule &rule : rules) {
+        double val = rule.extractAndCalculate(payload);
+
+        if (!qIsNaN(val)) {
+            QString valStr;
+            if (rule.outputType == DataType::TypeFloat || rule.outputType == DataType::TypeDouble) {
+                valStr = QString::number(val, 'f', 4);
+            } else {
+                valStr = QString::number((qint64)val);
+            }
+
+            resultText += QString("▶ %1 : %2\n").arg(rule.name, -15).arg(valStr);
+            foundMatch = true;
+        }
+    }
+
+    if (!foundMatch) {
+        resultText += "未匹配到任何已知的监控参数规则。\n";
+        resultText += "(请检查参数所在帧 ID 或起始位置是否正确)";
+    }
+
+    ui->textParams->setText(resultText);
+}
+
 void CaptureTaskForm::packetParsed(const PacketInfo &info){
     addPacketToTable(ui->tablePackets, info);
     allPackets.append(info);
@@ -200,7 +216,7 @@ void CaptureTaskForm::showContextMenu(const QPoint &pos) {
 
     QMenu menu(this);
     QAction *actCopySummary = menu.addAction("📑 复制该行摘要信息");
-    QAction *actCopyRawHex  = menu.addAction("📦 复制完整原始数据包 (Hex)");
+    QAction *actCopyRawHex  = menu.addAction("📦 复制数据部分 (Hex)");
     QAction *actCopyPayload = menu.addAction("✉️ 复制应用层载荷 (Payload Hex)");
     menu.addSeparator();
     QAction *actShowDetails = menu.addAction("🔍 查看详细协议树");
@@ -233,6 +249,7 @@ void CaptureTaskForm::showContextMenu(const QPoint &pos) {
             QApplication::clipboard()->setText(payload.toHex(' ').toUpper());
             qDebug() << "已复制应用层载荷，共" << payload.size() << "字节";
         } else {
+            QApplication::clipboard()->setText("该包没有应用层载荷");
             qDebug() << "该包没有应用层载荷";
         }
     }
@@ -325,6 +342,25 @@ bool CaptureTaskForm::checkFilter(const PacketInfo &info) {
 
     QString filterDstPort = ui->leDstPort->currentText().trimmed();
     if (!filterDstPort.isEmpty() and !info.destIP.contains(":" + filterDstPort)) return false;
+
+    if (activeCustomRules.isEmpty()) {
+        return true;
+    }
+
+    for (const FilterRule& rule : activeCustomRules) {
+        QByteArray targetBytes = QByteArray::fromHex(rule.hexCode.toUtf8());
+        if (targetBytes.isEmpty()) continue;
+
+        if (info.rawData.size() < rule.offset + targetBytes.size()) {
+            return false;
+        }
+
+        QByteArray actualBytes = info.rawData.mid(rule.offset, targetBytes.size());
+
+        if (actualBytes != targetBytes) {
+            return false;
+        }
+    }
 
     return true;
 }
